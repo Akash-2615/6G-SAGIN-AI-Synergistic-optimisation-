@@ -3,7 +3,14 @@ import urllib.error
 import urllib.parse
 import json
 
-API_KEY = "AIzaSyAwd0zTASanYVfUHI-xialWk76dRnEOoW8"
+import os
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+API_KEY = os.environ.get("GEMINI_API_KEY", "PASTE_YOUR_KEY_HERE")
 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
 headers = {"Content-Type": "application/json", "x-goog-api-key": API_KEY}
 payload = {"contents": [{"role": "user", "parts": [{"text": "Hello"}]}]}

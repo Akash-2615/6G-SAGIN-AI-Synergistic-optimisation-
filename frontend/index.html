@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6G SAGIN AI Command Center</title>
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@2.27.0/plotly.min.js"></script>
+  <script src="//unpkg.com/globe.gl"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* 3D Theater Mode Styles */
+    .pso-theater-mode {
+      position: fixed !important;
+      top: 0 !important; left: 0 !important;
+      width: 100vw !important; height: 100vh !important;
+      z-index: 9999 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+    }
+    .pso-theater-mode #psoSwarm {
+      height: 90vh !important;
+    }
+    .pso-theater-mode .card-title {
+      background: rgba(0,0,0,0.8) !important;
+      font-size: 14px !important;
+      padding: 15px !important;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="saginCanvas"></canvas>
+
+  <!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">🛰️</div>
+      <div>
+        <div class="header-title">6G SAGIN AI Command Center</div>
+        <div class="header-sub">Synergistic Optimization </div>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-item">
+        <div class="dot green"></div>LEO Stream LIVE
+      </div>
+      <div class="status-item">
+        <div class="dot blue"></div>PSO Engine Active
+      </div>
+      <div class="status-item">
+        <div class="dot amber"></div>GAN-DRL Online
+      </div>
+      <div id="live-clock">--:--:--</div>
+    </div>
+  </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════ TAB BAR ═══════════════════════════════ -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('t1',this)">🛰️ Command Center</button>
+    <button class="tab-btn" onclick="switchTab('t2',this)">🧠 Traffic Predictor</button>
+    <button class="tab-btn" onclick="switchTab('t3',this)">🦅 PSO Link Optimizer</button>
+    <button class="tab-btn" onclick="switchTab('t4',this)">⚡ JPTA & Slicing</button>
+    <button class="tab-btn" onclick="switchTab('t5',this)">💬 Space-Ops LLM</button>
+    <button class="tab-btn" onclick="switchTab('t6',this)">🧠 AI Analytics</button>
+    <button class="tab-btn" onclick="switchTab('t7',this)">🌌 Architecture</button>
+  </div>
+
+  <!-- ═══════════════ GLOBAL TRAINING PROGRESS BANNER ═══════════════ -->
+  <div id="global-training-banner" style="display:none; background:linear-gradient(90deg,rgba(0,20,50,0.97),rgba(0,10,30,0.97)); border-bottom:1px solid rgba(0,212,255,0.25); padding:8px 20px; position:sticky; top:0; z-index:900;">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div style="width:10px;height:10px;border-radius:50%;background:#00d4ff;animation:pulse 1s infinite;flex-shrink:0;"></div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span id="global-training-label" style="font-size:11px;font-family:monospace;color:#94a3b8;">Initializing...</span>
+          <span id="global-training-pct" style="font-size:12px;font-weight:700;color:#00d4ff;">0%</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
+          <div id="global-training-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#00d4ff,#00ff9d);border-radius:4px;transition:width 0.4s ease;"></div>
+        </div>
+      </div>
+      <span style="font-size:10px;color:#475569;white-space:nowrap;">Hybrid Model Training</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ TAB 1: COMMAND CENTER ═══════════════════════════ -->
+  <div id="t1" class="tab-content active">
+    <div class="metric-grid">
+      <div class="metric-card blue">
+        <div class="metric-label">LSTM vs CNN-Transformer (Improvement%)</div>
+        <div class="metric-value blue" id="m-rmse">--%</div>
+        <div class="metric-delta pos" id="m-rmse-sub">Live Baseline Syncing...</div>
+        <div class="metric-sub" id="m-ga-gen">GA Gen: 0</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Meta-Adaptation Gain</div>
+        <div class="metric-value green" id="m-adapt">0.0%</div>
+        <div class="metric-delta pos" id="m-adapt-sub">Live Baseline Syncing...</div>
+        <div class="metric-sub">Hybrid Architecture</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Handoff Failures</div>
+        <div class="metric-value amber" id="m-hoff">4.2%</div>
+        <div class="metric-delta pos" id="m-handoff-sub">Live Baseline Syncing...</div>
+        <div class="metric-sub">Proactive Hybrid-GRU</div>
+      </div>
+      <div class="metric-card purple">
+        <div class="metric-label">FSO Link Gain</div>
+        <div class="metric-value purple" id="m-fso">-- dB</div>
+        <div class="metric-delta pos" id="m-fso-sub">Live Baseline Syncing...</div>
+        <div class="metric-sub">PSO Optimized</div>
+      </div>
+      <div class="metric-card cyan">
+        <div class="metric-label">Active LEO Sats</div>
+        <div class="metric-value cyan" id="m-sats">24</div>
+        <div class="metric-delta pos" id="m-sats-sub">Live Telemetry Syncing...</div>
+        <div class="metric-sub" id="m-sats-desc">Constellation live</div>
+      </div>
+      <div class="metric-card violet">
+        <div class="metric-label">Energy Efficiency (SEE)</div>
+        <div class="metric-value violet" id="m-see">--%</div>
+        <div class="metric-delta pos" id="m-see-sub">Bit-per-Joule Optimal</div>
+        <div class="metric-sub" id="m-see-desc">Physics-derived KPI</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-3">
+        <div class="card">
+          <div class="card-title"
+            style="margin-bottom: 12px; display: flex; justify-content: flex-start; align-items: center; gap: 16px;">
+            <span style="font-weight: 600; font-size: 1.05em; letter-spacing: 0.5px; color: #f1f5f9;">LEO Constellation
+              — Real-Time Orbital Simulation</span>
+            <span class="badge blue">24 Active Satellites</span>
+          </div>
+          <div id="leo3d" style="width:100%; height:440px;"></div>
+        </div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="flex:1; display:flex; flex-direction:column; max-height: 250px;">
+          <div class="card-title">Live Satellite Status</div>
+          <div style="flex:1; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+            <table class="sat-table" id="satTable">
+              <thead>
+                <tr>
+                  <th>SAT</th>
+                  <th>Elevation</th>
+                  <th>Doppler</th>
+                  <th>SNR</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="satTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="flex:1;">
+          <div class="card-title">System Metrics Timeline</div>
+          <div id="metricsLine" style="width:100%; height:200px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Module Performance Radar</div>
+          <div id="radarChart" style="width:100%; height:280px;"></div>
+        </div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-title">Quantitative Results vs Paper Targets</div>
+          <div id="resultsBar" style="width:100%; height:280px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col" style="flex:1;">
+        <div class="card">
+          <div class="card-title">Live Orbital Kinematics & Deep Learning Spatial Tracking Dashboard</div>
+          <div style="max-height: 240px; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+            <table class="sat-table" id="kinematicsTable">
+              <thead>
+                <tr>
+                  <th>Node ID</th>
+                  <th>Velocity (km/s)</th>
+                  <th>Altitude (km)</th>
+                  <th>Latitude</th>
+                  <th>Longitude</th>
+                  <th>AI Positional Correction (Δθ)</th>
+                </tr>
+              </thead>
+              <tbody id="kinematicsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ TAB 2: TRAFFIC PREDICTOR ═══════════════════════ -->
+  <div id="t2" class="tab-content">
+    <div class="controls">
+      <div class="controls-row">
+        <div class="ctrl-group tooltip-wrapper">
+          <div class="ctrl-label">
+            Time Window (steps) 
+            <button class="info-btn" onclick="showSliderTooltip('tw')" title="Prediction horizon length">ⓘ</button>
+            <span class="ctrl-val" id="v-tw">200</span>
+          </div>
+          <input type="range" id="s-tw" min="100" max="500" value="200"
+            oninput="document.getElementById('v-tw').textContent=this.value;if(!liveTrafficInterval)updateTraffic()">
+        </div>
+        <div class="ctrl-group tooltip-wrapper">
+          <div class="ctrl-label">
+            Traffic Burstiness 
+            <button class="info-btn" onclick="showSliderTooltip('burst')" title="Volatility of user traffic spikes">ⓘ</button>
+            <span class="ctrl-val" id="v-burst">0.6</span>
+          </div>
+          <input type="range" id="s-burst" min="0.1" max="1.0" step="0.05" value="0.6"
+            oninput="document.getElementById('v-burst').textContent=(+this.value).toFixed(2);if(!liveTrafficInterval)updateTraffic()">
+        </div>
+        <div class="ctrl-group tooltip-wrapper">
+          <div class="ctrl-label">
+            User Mobility Speed 
+            <button class="info-btn" onclick="showSliderTooltip('mob')" title="How fast UEs cross satellite beams">ⓘ</button>
+            <span class="ctrl-val" id="v-mob">0.5</span>
+          </div>
+          <input type="range" id="s-mob" min="0.1" max="1.0" step="0.05" value="0.5"
+            oninput="document.getElementById('v-mob').textContent=(+this.value).toFixed(2);if(!liveTrafficInterval)updateTraffic()">
+        </div>
+        <div class="ctrl-group tooltip-wrapper">
+          <div class="ctrl-label">
+            Noise Level 
+            <button class="info-btn" onclick="showSliderTooltip('noise')" title="Atmospheric and device RF interference">ⓘ</button>
+            <span class="ctrl-val" id="v-noise">0.3</span>
+          </div>
+          <input type="range" id="s-noise" min="0.05" max="0.8" step="0.05" value="0.3"
+            oninput="document.getElementById('v-noise').textContent=(+this.value).toFixed(2);if(!liveTrafficInterval)updateTraffic()">
+        </div>
+        <button class="btn" style="height: 38px; margin-top: 18px;" onclick="startLiveTraffic()" id="btn-live">▶ Live Stream</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-3">
+        <div class="card">
+          <div class="card-title">Traffic Prediction: Legacy LSTM Baseline vs Proposed Hybrid CNN-Transformer</div>
+          <div id="trafficChart" style="width:100%; height:360px;"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">Prediction Accuracy</div>
+          <div id="rmseGauge" style="width:100%; height:160px;"></div>
+          <div style="text-align:center;margin-top:8px;">
+            <span class="badge red">LSTM Baseline RMSE: <span id="lstm-rmse-val">--</span></span>&nbsp;
+            <span class="badge green">Hybrid Proposed RMSE: <span id="m-best-fitness-val">--</span></span>
+          </div>
+          <div style="text-align:center;margin-top:8px;">
+            <span class="badge amber">LSTM Accuracy: <span id="lstm-acc-val">--%</span></span>&nbsp;
+            <span class="badge blue">Hybrid Accuracy: <span id="hybrid-acc-val">--%</span></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Proactive Beam Handoff Log</div>
+          <div class="handoff-log" id="handoffLog"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Attention Weight Heatmap (Last 20 Steps)</div>
+          <div id="attentionHeat" style="width:100%; height:200px;"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Residual Error Distribution</div>
+          <div id="residualHist" style="width:100%; height:200px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ TAB 3: PSO OPTIMIZER ═══════════════════════ -->
+  <div id="t3" class="tab-content">
+
+    <!-- ══ PSO Controls Bar ══ -->
+    <div class="controls">
+      <div class="controls-row" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+
+        <!-- Countdown Ring -->
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;
+          background:rgba(0,0,0,0.3); border:1px solid rgba(0,212,255,0.2); border-radius:10px;
+          padding:10px 14px; min-width:90px;">
+          <!-- SVG wrapper: position:relative so text can overlay absolutely -->
+          <div style="position:relative; width:72px; height:72px; flex-shrink:0;">
+            <svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute; top:0; left:0;">
+              <!-- Track ring -->
+              <circle cx="36" cy="36" r="28" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5"/>
+              <!-- Countdown arc — rotated at SVG level so CSS on parent stays clean -->
+              <circle id="pso-timer-ring" cx="36" cy="36" r="28" fill="none"
+                stroke="#00d4ff" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="175.93" stroke-dashoffset="0"
+                transform="rotate(-90 36 36)"
+                style="transition:stroke-dashoffset 0.9s linear, stroke 0.4s ease;"/>
+            </svg>
+            <!-- Text centered over SVG via absolute positioning -->
+            <div id="pso-timer-label" style="
+              position:absolute; top:0; left:0; width:100%; height:100%;
+              display:flex; align-items:center; justify-content:center;
+              font-size:17px; font-weight:800; color:#00d4ff;
+              font-family:monospace; pointer-events:none;">60s</div>
+          </div>
+          <div id="pso-timer-sublabel" style="
+            margin-top:5px; font-size:8.5px; color:#7c8fa8; letter-spacing:0.8px;
+            text-transform:uppercase; text-align:center;">NEXT AUTO-RUN</div>
+          <label style="margin-top:8px; display:flex; align-items:center; gap:5px; cursor:pointer; font-size:10px; color:#7c8fa8;">
+            <input type="checkbox" id="pso-auto-check" checked
+              onchange="psoAutoRunEnabled=this.checked"
+              style="accent-color:#00d4ff; width:12px; height:12px;">
+            Auto-run
+          </label>
+        </div>
+
+        <!-- Sliders Column -->
+        <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; gap:6px 20px; min-width:300px;">
+
+          <!-- Cn2 Turbulence -->
+          <div class="ctrl-group">
+            <div class="ctrl-label" style="display:flex; align-items:center; gap:6px;">
+              Turbulence Cn² <span class="ctrl-val" id="v-cn2">1e-15</span>
+              <button class="info-btn" onclick="showSliderTooltip('cn2')" title="What is Cn²?">ⓘ</button>
+            </div>
+            <input type="range" id="s-cn2" min="1" max="10" value="3" oninput="updatePSOParams()">
+            <div style="font-size:10px; color:#7c8fa8; margin-top:3px;">Low turbulence ← → Severe storm</div>
+          </div>
+
+          <!-- Fog Density -->
+          <div class="ctrl-group">
+            <div class="ctrl-label" style="display:flex; align-items:center; gap:6px;">
+              Fog Density (dB/km) <span class="ctrl-val" id="v-fog">4.0</span>
+              <button class="info-btn" onclick="showSliderTooltip('fog')" title="What is fog attenuation?">ⓘ</button>
+            </div>
+            <input type="range" id="s-fog" min="0.1" max="40" step="0.1" value="4" oninput="updatePSOParams()">
+            <div style="font-size:10px; color:#7c8fa8; margin-top:3px;">Clear air ← → Dense fog/rain</div>
+          </div>
+
+          <!-- Pointing Error -->
+          <div class="ctrl-group">
+            <div class="ctrl-label" style="display:flex; align-items:center; gap:6px;">
+              Pointing Error (μrad) <span class="ctrl-val" id="v-pe">10</span>
+              <button class="info-btn" onclick="showSliderTooltip('pe')" title="What is pointing error?">ⓘ</button>
+            </div>
+            <input type="range" id="s-pe" min="1" max="50" value="10" oninput="updatePSOParams()">
+            <div style="font-size:10px; color:#7c8fa8; margin-top:3px;">Precise lock ← → Severe jitter</div>
+          </div>
+
+          <!-- Particles -->
+          <div class="ctrl-group">
+            <div class="ctrl-label" style="display:flex; align-items:center; gap:6px;">
+              Swarm Particles <span class="ctrl-val" id="v-parts">40</span>
+              <button class="info-btn" onclick="showSliderTooltip('parts')" title="What are particles?">ⓘ</button>
+            </div>
+            <input type="range" id="s-parts" min="10" max="80" value="40" oninput="updatePSOParams()">
+            <div style="font-size:10px; color:#7c8fa8; margin-top:3px; letter-spacing:0.2px;">Fast (10) ← → Exhaustive (80)</div>
+          </div>
+        </div>
+
+        <!-- Action Column (Buttons Removed because System is Fully Autonomous) -->
+        <div style="display:flex; flex-direction:column; gap:8px; align-items:stretch; justify-content:center; min-width:130px;">
+          <div style="text-align:center; color:#00ff9d; font-size:10px; font-weight:bold; letter-spacing:0.5px; opacity:0.8;">
+            AI AUTOPILOT ENGAGED
+          </div>
+          <button class="btn" onclick="resetPSO()" style="font-size:11px; opacity:0.7;">↺ Reset</button>
+          <!-- Live condition badge -->
+          <div id="pso-autotune-badge" style="
+            font-size:10px; color:#ffb700; text-align:center; padding:4px 8px;
+            background:rgba(255,183,0,0.08); border-radius:4px; border:1px solid rgba(255,183,0,0.2);
+            opacity:0.6; transition:opacity 0.4s;">
+            🌍 Fetching conditions...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PSO Progress Bar ══ -->
+    <div id="pso-progress-wrap" style="
+      display:none; margin-bottom:14px;
+      background:rgba(0,0,0,0.35); border:1px solid rgba(0,212,255,0.18);
+      border-radius:8px; padding:10px 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+        <span id="pso-progress-label" style="font-size:12px; font-weight:600; color:#00d4ff; font-family:monospace;">Running PSO… 0%</span>
+        <span id="pso-timing-label"   style="font-size:11px; color:#7c8fa8; font-family:monospace;"></span>
+      </div>
+      <div style="width:100%; height:7px; background:rgba(255,255,255,0.07); border-radius:4px; overflow:hidden;">
+        <div id="pso-progress-bar" style="width:0%; height:100%; border-radius:4px;
+          background:linear-gradient(90deg,#00d4ff,#a855f7); transition:width 0.25s ease;"></div>
+      </div>
+    </div>
+
+    <!-- ══ Charts Row 1 ══ -->
+    <div class="row">
+      <div class="col-2">
+        <div class="card">
+          <div class="card-title">PSO Convergence — Global Best Link Margin over Iterations</div>
+          <div id="psoConv" style="width:100%; height:320px;"></div>
+          <div class="pso-stats">
+            <div class="pso-stat">
+              <div class="pso-stat-val" id="pso-iters">0</div>
+              <div class="pso-stat-lbl">Iterations</div>
+            </div>
+            <div class="pso-stat">
+              <div class="pso-stat-val" id="pso-best">—</div>
+              <div class="pso-stat-lbl">Best Margin (dB)</div>
+            </div>
+            <div class="pso-stat">
+              <div class="pso-stat-val" id="pso-gain">—</div>
+              <div class="pso-stat-lbl">Gain over Baseline</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">FSO Link Health Gauge</div>
+          <div id="fsoGauge" style="width:100%; height:240px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Real-Time Impact: Before vs After AI Swarm</div>
+          <div id="algoCompare" style="width:100%; height:210px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div id="pso-card-container" class="card" style="overflow:hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);">
+        <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>Live 3D Beam Steering Optimization Phase
+            <span id="pso-3d-status" style="margin-left:10px; font-size:9px; color:#00ff9d;
+              font-family:monospace; text-transform:none; letter-spacing:0; font-weight:400;"></span>
+          </div>
+          <button onclick="togglePsoTheaterMode(event)" style="background:rgba(0,212,255,0.1); border:1px solid rgba(0,212,255,0.3); color:#00d4ff; font-size:10px; padding:4px 10px; border-radius:4px; cursor:pointer; text-transform:uppercase; font-weight:600; display:flex; align-items:center; gap:5px;">
+            <span>Full Horizon</span> ⛶
+          </button>
+        </div>
+        <div id="psoSwarm" style="width:100%; height:750px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════════════ TAB 4: JPTA & SLICING ═══════════════════════ -->
+  <div id="t4" class="tab-content">
+    <div class="controls" style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,212,255,0.05); border:1px solid rgba(0,212,255,0.2) !important;">
+      <div style="font-size:14px; color:#00d4ff; font-weight:600; letter-spacing:1px; text-transform:uppercase; display:flex; align-items:center; gap:8px;">
+        <div class="pulse-indicator" style="background:#00d4ff;"></div>
+        AI AUTOPILOT ENGAGED
+      </div>
+      <div style="display:flex; gap:12px;">
+        <span class="badge blue" id="jpta-load-badge">Predictor Demand: -- Mbps</span>
+        <span class="badge green" id="jpta-allocation-badge">RL Allocation: -- Mbps</span>
+        <span class="badge purple" id="jpta-accuracy-badge">Slicing Accuracy: --%</span>
+        <span class="badge green" id="jpta-live-angle">Live Target Angle: --°</span>
+        <span class="badge amber" id="slicing-live-state">Network State: Syncing...</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2">
+        <div class="card">
+          <div class="card-title">Resource Block Allocation — eMBB vs URLLC (Proactive Puncturing)</div>
+          <div id="slicingBar" style="width:100%; height:300px;"></div>
+          <div class="slice-legend">
+            <div class="slice-item">
+              <div class="swatch" style="background:#0088ff;"></div> eMBB (broadband)
+            </div>
+            <div class="slice-item">
+              <div class="swatch" style="background:#ff4757;"></div> URLLC (critical)
+            </div>
+            <div class="slice-item">
+              <div class="swatch" style="background:#ffb700;"></div> IoT/mMTC
+            </div>
+            <div class="slice-item">
+              <div class="swatch" style="background:#a855f7;"></div> Satellite backhaul
+            </div>
+            <div class="slice-item">
+              <div class="swatch" style="background:#14b8a6;"></div> Reserved guard
+            </div>
+          </div>
+          <div id="slicingAlert" style="margin-top:10px;"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="margin-bottom:16px; position:relative; z-index:900;">
+          <div class="card-title" style="display:flex; align-items:center;">
+            JPTA Beam Squint: Phase-Only vs TTD
+            <div class="info-btn-wrapper">
+              <span>🛈</span>
+              <div class="tooltip-text">
+                <strong style="color:#00d4ff;">What is Beam Squint?</strong><br>
+                Imagine pointing a flashlight, but the red light bends slightly higher than the blue light. In 6G communications (using massive 100 GHz bandwidths), legacy 5G antennas suffer this "squinting" effect—causing parts of the signal (the red Phase-only line) to physically bend away and miss the satellite entirely!<br><br>
+                <strong style="color:#00d4ff;">The Target / JPTA Solution:</strong><br>
+                <strong>JPTA (Joint Phase-Time Array)</strong> inserts a microscopic True-Time Delay hardware chip. This physically forces all frequencies to synchronize perfectly. Notice how the blue JPTA line stays locked to the Target angle? That mathematically eliminates the squint, keeping the entire beam laser-focused together.
+              </div>
+            </div>
+          </div>
+          <div id="squintChart" style="width:100%; height:220px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Capacity per Subcarrier</div>
+          <div id="capChart" style="width:100%; height:180px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="info-block">
+          <strong>How JPTA eliminates beam squint with a single RF chain:</strong><br>
+          In conventional analog beamforming, all antennas share a single phase-shift value across the full bandwidth.
+          At frequency <code>f</code>, the effective steering angle drifts as
+          <code>θ(f) = arcsin(φ·c / (2π·f·d))</code>.
+          Over a 2 GHz bandwidth at 28 GHz, this causes up to <strong>0.7° squint</strong> — enough to miss a LEO
+          satellite entirely.<br><br>
+          <strong>JPTA solution:</strong> Each antenna element gets a <strong>True-Time Delay (TTD)</strong> element
+          <code>τₙ = n·d·sin(θ₀)/c</code> before the phase shifter. The combined weight becomes
+          <code>wₙ(f) = exp(jφₙ) · exp(j2πf·τₙ)</code>, making the phase <em>linearly proportional to frequency</em>.
+          This creates a <strong>frequency-independent steering angle</strong> — a single RF chain now steers all
+          sub-bands to the same spatial direction simultaneously, reducing hardware by <strong>16×</strong>
+          while achieving near-optimal wideband spectral efficiency.
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-title">URLLC Latency Distribution</div>
+          <div id="latencyBox" style="width:100%; height:220px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ TAB 5: SPACE-OPS LLM ═══════════════════════ -->
+  <div id="t5" class="tab-content">
+
+
+
+    <div class="row">
+      <div class="col-3">
+        <div class="chat-wrap">
+          <div class="chat-messages" id="chatBox">
+            <div class="msg">
+              <div class="avatar ai">🛰️</div>
+              <div class="bubble ai">
+                <strong>Space-Ops LLM v4.0 — Gemini-powered 6G Domain Expert</strong><br><br>
+                Online and ready. Powered by <strong>Google Gemini 2.0 Flash</strong> with live 6G SAGIN telemetry injected into every query.<br><br>
+                Every question is enriched with <em>real-time</em> simulation data — your current RMSE, FSO Gain, GA generation, replay buffer fill, and architecture state are automatically included so I can answer with <strong>real numbers from your running simulation.</strong><br><br>
+                <em style="color:#00d4ff;">&#x1F511; Paste your Gemini API key into <code>backend/api/llm.py</code> line 13 to activate. Get one free at aistudio.google.com</em><br><br>
+                Suggested questions →
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Ask a technical question about the 6G SAGIN system..."
+              onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="send-btn" onclick="sendChat()">Send ↗</button>
+          </div>
+        </div>
+      </div>
+        <div class="col" style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- ═══ LIVE RMSE RACE ═══ -->
+          <div class="card" style="border:1px solid rgba(0,212,255,0.15);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <div class="card-title" style="margin:0;">🎯 Prediction Accuracy Race</div>
+              <span id="rmse-delta-badge" class="badge green" style="font-size:10px;">Hybrid winning</span>
+            </div>
+            <p style="color:var(--gray);font-size:10px;margin:0 0 12px;">Longer bar = higher accuracy. Raw RMSE shown in parentheses (lower error = better).</p>
+
+            <!-- LSTM Bar -->
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:#ff4757;font-size:11px;font-weight:600;">📊 LSTM Baseline</span>
+                <span id="lstm-rmse-lbl" style="color:#ff4757;font-size:11px;font-family:monospace;">-- %</span>
+              </div>
+              <div style="width:100%;height:18px;background:rgba(255,255,255,0.06);border-radius:9px;overflow:hidden;">
+                <div id="lstm-rmse-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff4757,#ff6b81);border-radius:9px;transition:width 0.5s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Hybrid Bar -->
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:#00d4ff;font-size:11px;font-weight:600;">🧠 CNN-Transformer Hybrid</span>
+                <span id="hybrid-rmse-lbl" style="color:#00d4ff;font-size:11px;font-family:monospace;">-- %</span>
+              </div>
+              <div style="width:100%;height:18px;background:rgba(255,255,255,0.06);border-radius:9px;overflow:hidden;">
+                <div id="hybrid-rmse-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#00d4ff,#00ff9d);border-radius:9px;transition:width 0.5s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Delta indicator -->
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(0,0,0,0.3);border-radius:6px;">
+              <span style="color:var(--gray);font-size:10px;">Reduction</span>
+              <div style="flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;">
+                <div id="rmse-reduction-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#00ff9d,#7c3aed);border-radius:2px;transition:width 0.6s ease;"></div>
+              </div>
+              <span id="rmse-reduction-lbl" style="color:#00ff9d;font-size:12px;font-weight:bold;font-family:monospace;">0%</span>
+            </div>
+          </div>
+
+          <!-- ═══ AI SYSTEM HEALTH MONITOR ═══ -->
+          <div class="card" style="border:1px solid rgba(118,62,255,0.2);">
+            <div class="card-title" style="margin-bottom:12px;">📡 AI System Health Monitor</div>
+
+            <!-- PSO -->
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+              <span style="color:#00ff9d;font-size:14px;" class="pulse-dot">●</span>
+              <div style="flex:1;">
+                <div style="font-size:11px;color:#e2e8f0;font-weight:600;">PSO Link Optimizer</div>
+                <div style="font-size:10px;color:var(--gray);">Particle swarm — FSO beam alignment</div>
+              </div>
+              <div style="text-align:right;">
+                <div id="health-fso" style="font-size:13px;color:#00ff9d;font-family:monospace;font-weight:bold;">--</div>
+                <div style="font-size:9px;color:var(--gray);">dB gain</div>
+              </div>
+            </div>
+
+            <!-- GA -->
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+              <span id="ga-dot" style="color:#ffb700;font-size:14px;">●</span>
+              <div style="flex:1;">
+                <div style="font-size:11px;color:#e2e8f0;font-weight:600;">Genetic Architecture Search</div>
+                <div id="health-ga-step" style="font-size:10px;color:var(--gray);">Monitoring...</div>
+              </div>
+              <div style="text-align:right;">
+                <div id="health-ga-gen" style="font-size:13px;color:#ffb700;font-family:monospace;font-weight:bold;">Gen --</div>
+                <div style="font-size:9px;color:var(--gray);">evolution cycle</div>
+              </div>
+            </div>
+
+            <!-- Replay Buffer -->
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+              <span style="color:#a78bfa;font-size:14px;">●</span>
+              <div style="flex:1;">
+                <div style="font-size:11px;color:#e2e8f0;font-weight:600;">Experience Replay Buffer</div>
+                <div style="width:100%;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-top:4px;">
+                  <div id="health-buf-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#a78bfa,#7c3aed);border-radius:3px;transition:width 0.6s ease;"></div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div id="health-buf-pct" style="font-size:13px;color:#a78bfa;font-family:monospace;font-weight:bold;">0%</div>
+                <div style="font-size:9px;color:var(--gray);">fill to retrain</div>
+              </div>
+            </div>
+
+            <!-- MAML Adaptation -->
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;">
+              <span style="color:#00d4ff;font-size:14px;">●</span>
+              <div style="flex:1;">
+                <div style="font-size:11px;color:#e2e8f0;font-weight:600;">MAML Fast Adaptation</div>
+                <div style="font-size:10px;color:var(--gray);">Meta-gradient efficiency</div>
+              </div>
+              <div style="text-align:right;">
+                <div id="health-maml" style="font-size:13px;color:#00d4ff;font-family:monospace;font-weight:bold;">--%</div>
+                <div style="font-size:9px;color:var(--gray);">adapt gain</div>
+              </div>
+            </div>
+
+          </div>
+        <div class="card">
+          <div class="card-title">Suggested Queries</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
+
+            <div style="color:var(--gray);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;">⚙️ Live Telemetry</div>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('What is my current RMSE reduction and what does it mean?')">📊 What is my current RMSE reduction?</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('Analyze the current FSO gain and explain what the PSO achieved')">📡 Analyze current FSO gain result</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('What GA generation are we on and what is the proposed genome trying to optimize?')">🧬 Current GA generation status</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('How full is the experience replay buffer and when will auto-retrain fire?')">🗄️ Replay buffer status &amp; retrain ETA</button>
+
+            <div style="color:var(--gray);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;margin-top:4px;">🔬 Diagnostics</div>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('Diagnose handoff failure on LEO-B2 and suggest corrective actions')">🔍 Diagnose LEO-B2 handoff failure</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('Analyze FSO link margin degradation under fog and explain PSO response')">🌫️ FSO fog degradation analysis</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('Why is the LSTM RMSE much higher than the Hybrid model?')">📉 Why is LSTM less accurate than Hybrid?</button>
+
+            <div style="color:var(--gray);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;margin-top:4px;">📡 Technical Deep-Dives</div>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('Explain how JPTA eliminates beam squinting using True-Time Delay in 6G wideband systems')">⚡ How does JPTA eliminate beam squinting?</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('Walk me through how the CNN-Transformer architecture with MAML achieves 97% accuracy')">🧠 How does CNN-Transformer + MAML work?</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('Explain the 6G network slicing strategy: eMBB vs URLLC vs IoT resource allocation')">📶 6G slicing: eMBB vs URLLC vs IoT</button>
+            <button class="btn" style="text-align:left;font-size:11px;"
+              onclick="injectQuery('What is the SEE (Secrecy Energy Efficiency) metric and how is it optimized by GAN-DRL?')">🔒 Explain SEE &amp; GAN-DRL security</button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ TAB 6: AI ANALYTICS ═══════════════════════════ -->
+  <div id="t6" class="tab-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h2 class="section-title">🧠 Advanced AI Meta-Optimization Analytics</h2>
+      <button class="btn btn-primary" onclick="triggerRetrain()" id="btn-retrain" style="background:var(--blue); color:white; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">⚡ Retrain Hybrid Architecture</button>
+    </div>
+
+    <div id="training-hud" style="display:none; background:rgba(0,0,0,0.5); padding:15px; border-radius:8px; border:1px solid var(--blue); margin-bottom:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="color:var(--blue); font-weight:bold; font-size:14px;">⚡ Real-Time GA Evolution Progress</span>
+        <span id="training-status" style="color:var(--gray); font-size:12px;">Initializing...</span>
+      </div>
+      <div style="width:100%; height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden;">
+        <div id="training-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, var(--blue), var(--purple)); transition: width 0.4s ease;"></div>
+      </div>
+    </div>
+
+    <!-- ═══ Experience Replay Buffer Monitor ═══ -->
+    <div style="background:rgba(0,0,0,0.4); padding:14px 18px; border-radius:8px; border:1px solid rgba(255,183,0,0.25); margin-bottom:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="color:#ffb700; font-weight:bold; font-size:13px;">🗄️ Experience Replay Buffer</span>
+          <span id="buffer-status-badge" class="badge amber">● COLLECTING</span>
+        </div>
+        <span id="buffer-sample-count" style="color:var(--gray); font-size:12px; font-family:monospace;">0 / 5000 samples</span>
+      </div>
+      <div style="width:100%; height:8px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden;">
+        <div id="buffer-fill-bar" style="width:0%; height:100%; background:linear-gradient(90deg,#ffb700,#ff9500); border-radius:4px; transition:width 0.6s ease;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:6px;">
+        <span style="color:var(--gray); font-size:10px;">Accumulating live simulation telemetry (10 features × timestep)</span>
+        <span id="buffer-fill-pct" style="color:#ffb700; font-size:11px; font-weight:bold;">0%</span>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:16px; margin-bottom:20px;">
+      <div class="card" style="border:1px solid rgba(0,212,255,0.2);">
+        <div class="card-title" style="color:var(--blue);">✅ Stable Architecture (Live)</div>
+        <div id="stable-arch-details" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; font-size:11px;">
+           <div style="color:var(--gray);">Hidden: <span style="color:white; font-weight:bold;">--</span></div>
+           <div style="color:var(--gray);">Layers: <span style="color:white; font-weight:bold;">--</span></div>
+           <div style="color:var(--gray);">LR: <span style="color:white; font-weight:bold;">--</span></div>
+           <div style="color:var(--gray);">Drop: <span style="color:white; font-weight:bold;">--</span></div>
+        </div>
+      </div>
+      
+      <div class="card" style="border:1px solid rgba(255,183,0,0.2); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="card-title" style="color:#ffb700; width:100%; text-align:left;">⚡ MAML Adaptation Rate</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:20px; width:100%; margin-top:5px;">
+            <div id="maml-pct" style="font-size:28px; font-weight:800; color:white; font-family:'Outfit';">--%</div>
+            <div id="maml-badge" class="badge amber" style="font-size:12px; padding:4px 10px;">CALIBRATING</div>
+        </div>
+      </div>
+
+      <div class="card" style="border:1px solid rgba(168,85,247,0.2);">
+        <div class="card-title" style="color:var(--purple);">🧬 Proposed Genome (Evolving)</div>
+        <div id="proposed-arch-details" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; font-size:11px;">
+           <div style="color:var(--gray);">Hidden: <span style="color:white; font-weight:bold;">--</span></div>
+           <div style="color:var(--gray);">Layers: <span style="color:white; font-weight:bold;">--</span></div>
+           <div style="color:var(--gray);">LR: <span style="color:white; font-weight:bold;">--</span></div>
+           <div style="color:var(--gray);">Drop: <span style="color:white; font-weight:bold;">--</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-grid" style="grid-template-columns: repeat(4, 1fr); gap:16px;">
+      <div class="card" style="padding:15px; background:rgba(0,0,0,0.3);">
+        <div style="color:var(--gray); font-size:12px; font-weight:bold; margin-bottom:8px;">GA EVOLUTION GEN</div>
+        <div id="m-ga-display" style="color:var(--purple); font-size:24px; font-weight:bold;">Gen 5</div>
+        <div style="color:var(--gray); font-size:11px; margin-top:4px;">Evolutionary state</div>
+      </div>
+      <div class="card" style="padding:15px; background:rgba(0,0,0,0.3);">
+        <div style="color:var(--gray); font-size:12px; font-weight:bold; margin-bottom:8px;">CONVERGENCE RMSE</div>
+        <div id="m-best-fitness" style="color:var(--blue); font-size:24px; font-weight:bold;">0.042</div>
+        <div style="color:var(--gray); font-size:11px; margin-top:4px;">Global best fitness</div>
+      </div>
+      <div class="card" style="padding:15px; background:rgba(0,0,0,0.3);">
+        <div style="color:var(--gray); font-size:12px; font-weight:bold; margin-bottom:8px;">RL PERFORMANCE</div>
+        <div id="m-rl-reward" style="color:var(--green); font-size:24px; font-weight:bold;">0.00</div>
+        <div style="color:var(--gray); font-size:11px; margin-top:4px;">Current Avg Reward (SAC)</div>
+      </div>
+      <div class="card" style="padding:15px; background:rgba(0,0,0,0.3);">
+        <div style="color:var(--gray); font-size:12px; font-weight:bold; margin-bottom:8px;">RL SLICING ACCURACY</div>
+        <div id="m-rl-accuracy" style="color:var(--blue); font-size:24px; font-weight:bold;">95.0%</div>
+        <div style="color:var(--gray); font-size:11px; margin-top:4px;">Resource satisfaction rate</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-top:20px;">
+      <div class="card">
+        <div class="card-title">🧬 Genetic Evolution (NAS)</div>
+        <div id="gaPathChart" style="height:280px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔄 Online Adaptation Loss</div>
+        <div id="mamlLossChart" style="height:280px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎓 RL Slicing Reward (SAC)</div>
+        <div id="rlRewardChart" style="height:280px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">🕸️ CNN-Transformer Attention Heatmap (Spatial-Temporal Filters)</div>
+      <div style="position:relative; width:100%; height:300px; border-radius:8px; overflow:hidden; background:#0b1120; border:1px solid rgba(0, 255, 157, 0.2); box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);">
+        <!-- Animated Neon Rays Background Layer -->
+        <div style="position:absolute; top:-50%; left:-50%; width:200%; height:200%; background: conic-gradient(from 0deg, transparent 70%, rgba(0, 255, 157, 0.1) 80%, rgba(168, 85, 247, 0.3) 100%); animation: radarSweep 10s linear infinite;"></div>
+        <div style="position:absolute; top:0; left:0; width:100%; height:100%; background: radial-gradient(circle at center, transparent 30%, #0b1120 80%);"></div>
+        <!-- True Heatmap Container -->
+        <div id="cnnHeatmapChart" style="position:absolute; top:0; left:0; width:100%; height:100%;"></div>
+      </div>
+    </div>
+
+    <!-- MODEL EVOLUTION COMPARISON — appears after GA buffer retrain -->
+            <div class="card" id="model-compare-section" style="margin-top:20px; display:none;">
+      <div class="card-title">🏆 Model Evolution Comparison — Old vs New Architecture</div>
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:20px; align-items:center;">
+        <div id="modelCompareChart" style="height:280px;"></div>
+        <div style="display:flex; flex-direction:column; gap:14px; padding:10px;">
+          <style>
+            .badge {
+              display: inline-block;
+              padding: 4px 10px;
+              border-radius: 4px;
+              font-size: 11px;
+              font-weight: 600;
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            @keyframes radarSweep {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+          <div id="retained-badge" style="text-align:center; padding:12px 18px; border-radius:10px; font-size:15px; font-weight:bold; font-family:monospace; border:1.5px solid rgba(0,255,157,0.4); background:rgba(0,255,157,0.08); color:#00ff9d;">⏳ Waiting for retrain...</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12px; font-family:monospace;">
+            <div class="card" style="padding:10px; text-align:center;">
+              <div style="color:var(--gray); font-size:10px; margin-bottom:5px;">OLD MODEL</div>
+              <div id="cmp-old-rmse" style="color:#ff4757; font-size:17px; font-weight:bold;">--</div>
+              <div style="color:var(--gray); font-size:9px;">RMSE</div>
+              <div id="cmp-old-acc" style="color:#ff4757; font-size:13px; margin-top:4px;">-- %</div>
+              <div style="color:var(--gray); font-size:9px;">Accuracy</div>
+            </div>
+            <div class="card" style="padding:10px; text-align:center;">
+              <div style="color:var(--gray); font-size:10px; margin-bottom:5px;">NEW MODEL</div>
+              <div id="cmp-new-rmse" style="color:#00ff9d; font-size:17px; font-weight:bold;">--</div>
+              <div style="color:var(--gray); font-size:9px;">RMSE</div>
+              <div id="cmp-new-acc" style="color:#00ff9d; font-size:13px; margin-top:4px;">-- %</div>
+              <div style="color:var(--gray); font-size:9px;">Accuracy</div>
+            </div>
+          </div>
+          <div style="color:var(--gray); font-size:10px; text-align:center; line-height:1.5;">Lower RMSE = Better model<br>Retained model serves live inference</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/main.js?v=12.2"></script>
+  <!-- ═══════════════════════ TAB 7: ARCHITECTURE FLOW ═══════════════════════ -->
+  <div id="t7" class="tab-content">
+    <div class="arch-container">
+      <div class="arch-header">
+        <div class="arch-title">Real-Time Algorithms (Data Flow)</div>
+        <div class="arch-kpis">
+          <div>Structural Integrity: <span style="color:#00ff9d">100%</span></div>
+          <div>Live Link Protocol: <span style="color:#00d4ff">Active</span></div>
+        </div>
+      </div>
+      <div class="arch-canvas-wrapper" id="arch-canvas-wrapper" style="position:relative; width:100%; height:calc(100vh - 200px);">
+        <!-- SVG lines go here -->
+        <svg id="arch-lines" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:1; pointer-events:none;"></svg>
+        <!-- Nodes go here -->
+        <div id="arch-nodes" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;"></div>
+        <!-- Particles go here -->
+        <div id="arch-particles" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:3; pointer-events:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/tab1_command.js?v=12.2"></script>
+  <script src="js/tab2_traffic.js?v=12.2"></script>
+  <script src="js/tab3_pso.js?v=12.2"></script>
+  <script src="js/tab4_jpta.js?v=12.2"></script>
+  <script src="js/tab5_llm.js?v=12.2"></script>
+  <script src="js/tab6_ai.js?v=12.2"></script>
+  <script src="js/tab7_architecture.js?v=12.2"></script>
+  <script src="js/canvas_bg.js?v=12.2"></script>
+  <script>
+    window.addEventListener('load', () => {
+      initTab1();
+      startLiveTraffic();
+      initTab3();    // Start PSO countdown timer immediately (runs in background)
+      initTab4();
+      initTab6();
+      initTab7();    // Bind SVG architecture nodes
+      setTimeout(setupFullscreen, 500);
+    });
+  </script>
+  <!-- ── Global Tooltip popup (shared for all sliders across all tabs) ── -->
+  <div id="pso-tooltip" style="
+    position:fixed; top:140px; right:24px; z-index:9999; width:320px;
+    background:rgba(10,20,40,0.97); border:1px solid rgba(0,212,255,0.35);
+    border-radius:10px; padding:16px 18px; pointer-events:none; opacity:0;
+    transition:opacity 0.2s ease; box-shadow:0 8px 40px rgba(0,212,255,0.15);">
+    <div class="tip-title" style="color:#00d4ff; font-weight:700; font-size:13px; margin-bottom:8px;"></div>
+    <div class="tip-desc" style="color:#94a3b8; font-size:11.5px; line-height:1.65; white-space:pre-line;"></div>
+    <div style="margin-top:10px; text-align:right;">
+      <button onclick="hideSliderTooltip()" style="background:none;border:1px solid rgba(0,212,255,0.3);color:#64748b;border-radius:4px;padding:3px 10px;cursor:pointer;font-size:11px;">Close ✕</button>
+    </div>
+  </div>
+</body>
+</html>

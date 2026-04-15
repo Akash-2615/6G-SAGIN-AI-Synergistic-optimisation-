@@ -1,35 +1,40 @@
-# 6G SAGIN Digital Twin Command Center
+# 🛰️ 6G SAGIN AI Command Center: Digital Twin
 
-This project implements a high-fidelity, real-time Digital Twin for a **6G Space-Air-Ground Integrated Network (SAGIN)**. The system pairs advanced multi-modal AI models, including Genetic Architecture Search, PSO Link Optimization, and CNN-Transformer spatial-temporal forecasting, to solve non-linear time-varying communication challenges in next-generation satellite-terrestrial networks.
+This project implements a high-fidelity, real-time Digital Twin for a **6G Space-Air-Ground Integrated Network (SAGIN)**. The system pairs advanced multi-modal AI models—including Genetic Architecture Search, PSO Link Optimization, SAC Network Slicing, and CNN-Transformer spatial-temporal forecasting—to solve non-linear time-varying communication challenges in next-generation satellite-terrestrial networks.
+
+This is a true "Zero-Touch" autonomous network architecture that dynamically self-heals, self-routes, and self-optimizes in real time.
 
 ---
 
-## 🚀 Key Features & AI Algorithms
+## 🚀 The Core AI Engine: Zero-Touch Automation Flow
 
-The Digital Twin Command Center is powered by a suite of cooperating AI systems:
+The true power of this Digital Twin lies in how the different AI agents collaborate seamlessly to maintain signal integrity despite orbital, atmospheric, and terrestrial chaos.
 
-### 1. CNN-Transformer Traffic Predictor (Spatio-Temporal Forecasting)
-- **Role:** Replaces legacy sequential models for cellular and satellite capacity prediction across 10 environmental factors.
-- **How it works:** A 1D Convolutional network extracts spatial features across nodes, which is then fed into a Multi-Head Self-Attention Transformer block to decode temporal relationships without facing typical "phase lag."
-- **Online Adaptation (Meta-Learning):** In production inference, the model continuously executes a fast-adaptation loop (Model-Agnostic Meta-Learning), taking 5 micro-gradient steps against incoming sequential data to lock in extreme accuracy (often topping 97%).
+### 1. Spatio-Temporal Traffic Predictor (The "Map")
+- **Role:** Forecasts extreme traffic spikes across 6G terrestrial sectors before they happen.
+- **Architecture:** Hybrid CNN-Transformer. A 1D Convolutional network extracts spatial features across nodes, which is then fed into a Multi-Head Self-Attention Transformer block to decode temporal relationships without facing typical LSTM "phase lag."
+- **Meta-Learning (MAML):** In production inference, the model continuously executes a fast-adaptation loop (Model-Agnostic Meta-Learning). It takes 5 micro-gradient steps against incoming sequential data on the fly to aggressively lock in >96% accuracy during rapid user mobility shifts.
 
-### 2. Genetic Algorithm (Neural Architecture Evolution)
-- **Role:** Discovers the optimal physical structure (Hyperparameters) for the CNN-Transformer above.
-- **How it works:** Acts as an automated machine learning supervisor. 
-- **Experience Replay Buffer:** The simulation continuously streams live structural physics to an high-fidelity research-grade buffer. Once **25,000 real-world samples** are captured (representing a multi-hour longitudinal observability window), an automatic meta-evolution event triggers.
-- The GA evaluates populations of architectures against this live dataset, performs crossover and mutation, and instantly pushes the new winning genome (Layers, Hidden dims, LR, Dropout) to the production pipeline without needing system restarts.
+### 2. JPTA Beam Scheduling (The "Rough Aim")
+- **Role:** Translates software predictions into hardware phase-shifts.
+- **How it works:** Once the Traffic Predictor identifies an impending localized load spike, the Joint Phase-Time Array (JPTA) electronically calculates the required True-Time Delay (TTD) vectors. It determines exactly how to physically point and shape the radio frequency (RF) beams at the antenna level to eliminate beam squinting across massive 100–400 MHz 6G bandwidths.
 
-### 3. Particle Swarm Optimization (PSO)
-- **Role:** Physical layer linkage alignment and routing optimization.
-- **How it works:** Mimics flocking behavior to adjust continuous operational variables in real-time. In this system, 30 separate generic "particles" converge aggressively on the optimal Transmit and Receive FSO (Free Space Optics) angles, penetrating dynamic weather elements like localized high-dB/km fog to maximize Link Gain and minimize Squint.
+### 3. PSO Link Optimizer (The "Fine Focus")
+- **Role:** Physical layer linkage alignment optimization through dynamic atmospheric noise.
+- **How it works:** Space channels are highly erratic due to atmospheric fading, weather (fog attenuation), and orbital drift. The JPTA passes its "perfect mathematical angle" to the Particle Swarm Optimizer (PSO). 
+- **The Swarm:** 40 independent swarm particles initialize around the JPTA's target angle. They violently explore the 4D parameter space (X/Y Pointing, Tx Power, Divergence Angle) in real-time, executing micro-adjustments to maximize the actual Free Space Optics (FSO) Link Margin (Signal-to-Noise Ratio). 
 
-### 4. Legacy LSTM (Analytical Baseline)
-- **Role:** Experimental control group algorithm.
-- **How it works:** Deployed to provide an **asymmetric baseline** comparison. While the Proposed Hybrid Model targets future-step prediction $y(t+1)$, the Legacy LSTM targets current-step tracking $y(t)$. This mathematically establishes the "Reaction Lag" limitation common to reactive memory cells in deep congestion periods compared to proactive forecasting.
+### 4. SAC RL Network Slicer (The "Manager")
+- **Role:** Deterministic 6G slice allocation.
+- **How it works:** Utilizing Soft Actor-Critic (SAC) reinforcement learning running continuously in the background, the framework dynamically reallocates physical Resource Blocks (eMBB, URLLC, IoT, Backhaul). It receives severe negative rewards for priority latency puncturing, ensuring that mission-critical flows never experience buffering during handoff events.
 
-### 5. DRL Slicing / JPTA Management
-- **Role:** Joint Phase-Time Array scheduling and deterministic 6G slicing.
-- **How it works:** Utilizing Soft Actor-Critic (SAC) principles in an **inference-only** capacity for this demonstration—supported locally in the frontend through mathematical physics parity—the framework dynamically reallocates Resource Blocks (eMBB, URLLC, IoT, Backhaul) to prevent priority puncturing bottlenecks. High-speed local capacity calculations display True Time Delay (TTD) preventing beam-squint.
+### 5. Genetic Algorithm: Neural Architecture Evolution (The "Supervisor")
+- **Role:** Discovers the optimal physical structure (Hyperparameters) for the AI models.
+- **Champion/Challenger Model:** The simulation streams live structural physics into a massive Experience Replay Buffer. Once filled with real-world samples, an automatic meta-evolution triggers. The GA evaluates massive populations of neural architectures (hidden dims, dropout, learning rate, layers), performs crossover/mutation, and quietly trains a "Challenger" model. If the Challenger beats the live "Champion" RMSE, it is hot-swapped into the production pipeline instantly.
+
+### 6. Space-Ops LLM
+- **Role:** Generative AI operational bridge.
+- **How it works:** A live Gemini 1.5 AI agent that acts as your co-pilot. It ingests the exact, live multidimensional mathematical state of the digital twin at the millisecond you query it, yielding hyper-contextualized advice, root cause analysis on Link Failures, and strategic slice adjustments.
 
 ---
 
@@ -42,20 +47,9 @@ The Digital Twin Command Center is powered by a suite of cooperating AI systems:
 - **Communication:** Python `websockets` driving continuous real-time multi-dimensional arrays to visualization layers.
 
 ### Frontend Interface
-- **Core:** Vanilla `HTML5`, `CSS3` (Native Custom Properties, Flexbox, Grids), and Vanilla `ES6 JavaScript`. Strictly avoids large frameworks (React/Angular) to keep real-time DOM update latency < 5ms.
-- **Visualizations:** `Plotly.js` (running entirely in WebGL context) enabling full 60FPS fluid execution of massive multi-dimensional matrix scatter plotting, responsive Box-Whisker mapping, and LEO (Low Earth Orbit) constellation tracking.
-
----
-
-## 📊 Dashboard Modules (Tabs)
-
-1. **Command Center:** Global overhead tracking panel. Evaluates PyTorch output RMSE variances, and physical satellite constellation orbital tracks across polar/sun-sync buckets.
-2. **Traffic Predictor:** Time-series plotting visualizing the aggressive real-time delta between True Base Load, Legacy LSTM Prediction, and the Proposed Hybrid Model.
-3. **PSO Link Optimizer:** Real-time 3D projection engine displaying genetic node swarms rapidly adjusting positions to optimize localized weather attenuation loss vectors.
-4. **JPTA & Slicing:** Core logic panel. Configures frequency matrices and manipulates bandwidth scaling. Controls beam routing logic instantly.
-5. **Space-Ops LLM:** Inference bridge interpreting real-time simulation variables down into functional linguistic advice.
-6. **AI Analytics:** The "Brain" monitoring tab. Exposes Online Adaptation curves, the Live Experience Buffer array fill status, and live Gen-to-Gen architecture performance tracking.
-7. **Digital Twin Architecture:** High-fidelity hardware-plane schematic visualizing the interaction between the Network Control Plane, Learning Hub, and Radio Units (JPTA).
+- **Core:** Vanilla `HTML5`, `CSS3` (Native Custom Properties, Flexbox, CSS Keyframes), and Vanilla `ES6 JavaScript`. Strictly avoids large frameworks (React/Angular) to keep real-time DOM update latency < 5ms.
+- **Visualizations:** `Plotly.js` (running entirely in WebGL context) enabling full 60FPS fluid execution of massive multi-dimensional matrix scatter plotting and 3D geospatial point rendering.
+- **Style:** Extreme high-fidelity holographic aesthetic featuring dynamic particle node meshes, synchronous physics rendering, and dynamic DOM metric injections.
 
 ---
 
@@ -65,70 +59,56 @@ Setup your environment to safely execute heavy computational machine-learning al
 
 ### 1. Requirements
 
-Ensure you have Python 3.9+ installed natively or via `pyenv`/`conda`.
+Ensure you have Python 3.9+ installed.
 
 ```bash
-# Clone and enter the repository environment
-cd /path/to/MHO -6G SAGIN
+# Clone the repo
+git clone https://github.com/Akash-2615/6G-SAGIN-AI-Synergistic-optimisation-.git
+cd 6G-SAGIN-AI-Synergistic-optimisation-/backend
 
-# Move into the backend to handle environment prep
-cd backend
-
-# Ensure your libraries are established (Installing PyTorch, FastAPI, Uvicorn, Numpy)
+# Install the deep learning and web dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Boot the API & Simulation Engine
+### 2. Configure the LLM Access
 
-Start the Python FastAPI server. It is built to serve both the asynchronous endpoints, WebSockets, and simultaneously fire a continuous Thread/Event Loop for the 10-Feature physics simulator.
+To utilize the Space-Ops conversational copilot, you must configure a local `.env` file to securely load the Gemini API key.
+
+Create a `.env` file in the root folder (`6G-SAGIN-AI-Synergistic-optimisation-/.env`) and add:
+```env
+GEMINI_API_KEY=your_apiKey_here
+```
+
+### 3. Boot the API & Simulation Engine
+
+Start the Python FastAPI server. It is built to serve asynchronous endpoints and simultaneously fire a continuous Event Loop for the multi-feature physics simulator.
 
 ```bash
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
-> **Note:** On first boot, the system requires ~50-80 seconds to synthetically bootstrap a baseline 25,000-load dataset and complete an initial 5-Generation Genetic Search. The resulting weights and configuration will be serialized to disk. Subsequent boots take `< 2 seconds`.
+> **Note:** On first boot, the system requires ~50-80 seconds to synthetically bootstrap a baseline 25,000-load dataset and complete an initial 5-Generation Genetic Search. Subsequent boots take `< 2 seconds`.
 
-### 3. Launch the Visual Interface
+### 4. Launch the Visual Interface
 
-Because the frontend is entirely pure HTML/JS, it requires absolutely no compilation (no `npm run build` or `webpack`). 
+Because the frontend is pure HTML/JS, it requires NO compilation. 
 
-You simply need to serve the `frontend/` directory with any static or local host server of your choice:
+Navigate your terminal to the root directory and serve the `frontend/` folder:
 
-**Option A (Python built-in):**
-Open a new terminal window inside the root directory and run:
 ```bash
-python3 -m http.server 5500 -d frontend
+python3 -m http.server 5501
 ```
-Then navigate your browser to: `http://localhost:5500/index.html`
+Open your browser to: `http://localhost:5501/frontend/index.html`
 
-**Option B (VS Code Live Server Component):**
-Right-click `frontend/index.html` and hit "Open with Live Server".
+*(Alternatively, use the VS Code Live Server extension).*
 
 ---
 
-## 📂 Architecture Layout
+## 📊 Dashboard Modules (Tabs)
 
-```plaintext
-/MHO -6G SAGIN
-│
-├── backend/                  # AI Inference & Physics Simulation
-│   ├── api/                  # FastAPI routing (LLM, traffic, Satellites, Slicing)
-│   ├── data/                 # Serialized weights (.pth) & synthetic datasets (.csv)
-│   ├── models/               # PyTorch network blueprints (SAC, LSTM, CNN-Transformer)
-│   ├── global_state.py       # Global singleton for thread-safe cross-module state handling
-│   ├── main.py               # Uvicorn entrypoint & primary asynchronous simulation loop
-│   └── requirements.txt      # Python dependencies
-│
-├── frontend/                 # Client UI
-│   ├── css/                  # Styling system (Vanilla)
-│   ├── js/                   # Event listeners, WebGL charting, Fetch APIs
-│   │   ├── main.js           # Core state mounting and UI initialization
-│   │   ├── tab1_command.js   # Main telemetry logic
-│   │   ├── tab2_traffic.js   # Throughput charting logic
-│   │   ├── tab3_pso.js       # 3D Vector swarm logic
-│   │   ├── tab4_jpta.js      # Synch Local-Compute physics slicing engine
-│   │   ├── tab5_llm.js       # Language model bindings
-│   │   └── tab6_ai.js        # Training HUDs and GA History renderers
-│   └── index.html            # Core structural DOM
-│
-└── README.md                 # Project technical documentation
-```
+1. **Command Center:** Global overhead tracking panel. Evaluates PyTorch output RMSE variances, and physical satellite constellation orbital tracks across polar/sun-sync buckets.
+2. **Traffic Predictor:** Time-series plotting visualizing the aggressive real-time delta between True Base Load, Legacy LSTM Prediction, and the proactive Proposed Hybrid Model.
+3. **PSO Link Optimizer:** Real-time 3D projection engine displaying generic node swarms searching for FSO line-of-sight across atmospheric turbulence and dynamic fog.
+4. **JPTA & Slicing:** Core logic panel. Configures frequency matrices, manipulates bandwidth scaling, and traces SAC RL active policies for URLLC/eMBB allocation.
+5. **Space-Ops LLM:** Conversational AI analyzing active telemetry and orchestrating the command plane.
+6. **AI Analytics:** The "Brain" monitor. Exposes MAML Online Adaptation curves, the Live Experience Buffer array fill status, and live Gen-to-Gen architecture performance tracking.
+7. **Architecture (Digital Twin):** High-fidelity Command Center schematic displaying the fully interactive network overlay mapped intelligently across Data Ingest, AI Core, and Deployment stages.

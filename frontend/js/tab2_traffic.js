@@ -40,6 +40,25 @@ function renderTraffic(data) {
   const hub = document.getElementById('hybrid-acc-val');
   if(hub) hub.textContent = accHybrid.toFixed(1) + '%';
   
+  // Update Detailed Evaluation Matrix
+  if (data.metrics) {
+      document.getElementById('tbl-acc-lstm').textContent  = accLSTM.toFixed(2) + '%';
+      document.getElementById('tbl-mse-lstm').textContent  = data.metrics.lstm.mse.toFixed(4);
+      document.getElementById('tbl-mae-lstm').textContent  = data.metrics.lstm.mae.toFixed(4);
+      document.getElementById('tbl-r2-lstm').textContent   = data.metrics.lstm.r2.toFixed(4);
+      document.getElementById('tbl-prec-lstm').textContent = (data.metrics.lstm.prec * 100).toFixed(2) + '%';
+      document.getElementById('tbl-rec-lstm').textContent  = (data.metrics.lstm.rec * 100).toFixed(2) + '%';
+      document.getElementById('tbl-f1-lstm').textContent   = data.metrics.lstm.f1.toFixed(4);
+
+      document.getElementById('tbl-acc-hyb').textContent  = accHybrid.toFixed(2) + '%';
+      document.getElementById('tbl-mse-hyb').textContent  = data.metrics.hybrid.mse.toFixed(4);
+      document.getElementById('tbl-mae-hyb').textContent  = data.metrics.hybrid.mae.toFixed(4);
+      document.getElementById('tbl-r2-hyb').textContent   = data.metrics.hybrid.r2.toFixed(4);
+      document.getElementById('tbl-prec-hyb').textContent = (data.metrics.hybrid.prec * 100).toFixed(2) + '%';
+      document.getElementById('tbl-rec-hyb').textContent  = (data.metrics.hybrid.rec * 100).toFixed(2) + '%';
+      document.getElementById('tbl-f1-hyb').textContent   = data.metrics.hybrid.f1.toFixed(4);
+  }
+  
   // Handoff zones (shapes)
   const shapes=handoffs.map(idx=>({
     type:'rect',xref:'x',yref:'paper',

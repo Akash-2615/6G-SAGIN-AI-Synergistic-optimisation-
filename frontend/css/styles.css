@@ -289,6 +289,21 @@
   .sat-table td { padding:7px 10px; border-bottom:1px solid rgba(30,58,95,.4); }
   .sat-table tr:hover td { background:rgba(0,212,255,.03); }
 
+  /* ── ACADEMIC SQUARE TABLE (Springer-Style) ── */
+  .academic-table { 
+    width: 100%; border-collapse: collapse; background: #0a0e17; 
+    border: 1px solid #30363d; margin-top: 10px;
+  }
+  .academic-table th {
+    padding: 12px; font-weight: 800; color: #f0f6fc;
+    background: #161b22; border: 1px solid #30363d;
+    text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;
+  }
+  .academic-table td {
+    padding: 12px; border: 1px solid #30363d;
+  }
+  .academic-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
   /* ── SCROLLBAR ── */
   ::-webkit-scrollbar { width:5px; height:5px; }
   ::-webkit-scrollbar-track { background:transparent; }

@@ -268,17 +268,74 @@
         </div>
       </div>
     </div>
-    <div class="row">
-      <div class="col">
-        <div class="card">
-          <div class="card-title">Attention Weight Heatmap (Last 20 Steps)</div>
-          <div id="attentionHeat" style="width:100%; height:200px;"></div>
+
+    <div class="row" style="align-items: stretch;">
+      <!-- Shrink-wrap the Matrix to tightly fit the table without any side gaps -->
+      <div style="flex: 0 1 auto; min-width: max-content; padding-right: 8px;">
+        <div class="card" style="height: 100%;">
+          <div class="card-title">Detailed Mathematical Evaluation Matrix (Live Real-Time Inference)</div>
+          <table class="academic-table" style="text-align: center; width: max-content; margin: 0 auto; white-space: nowrap;">
+            <thead>
+              <tr>
+                <th style="text-align: left; font-size: 11px; padding: 12px 24px;">Evaluation Metric</th>
+                <th style="font-size: 11px; padding: 12px 24px;">Legacy LSTM (Baseline)</th>
+                <th style="font-size: 11px; padding: 12px 24px; color: var(--blue);">Hybrid CNN-Transformer (Proposed)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align: left; font-weight: bold; font-size: 13px;" title="Overall Prediction Accuracy">Accuracy</td>
+                <td id="tbl-acc-lstm" style="font-family: monospace; font-size: 13px; color: var(--muted);">-</td>
+                <td id="tbl-acc-hyb" style="font-family: monospace; font-size: 13px; color: var(--blue);">Initializing...</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; font-weight: bold; font-size: 13px;" title="Mean Squared Error">MSE</td>
+                <td id="tbl-mse-lstm" style="font-family: monospace; font-size: 13px; color: var(--muted);">-</td>
+                <td id="tbl-mse-hyb" style="font-family: monospace; font-size: 13px; color: var(--blue);">Initializing...</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; font-weight: bold; font-size: 13px;" title="Mean Absolute Error">MAE</td>
+                <td id="tbl-mae-lstm" style="font-family: monospace; font-size: 13px; color: var(--muted);">-</td>
+                <td id="tbl-mae-hyb" style="font-family: monospace; font-size: 13px; color: var(--blue);">-</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; font-weight: bold; font-size: 13px;" title="R-Squared Score">R² Score</td>
+                <td id="tbl-r2-lstm"  style="font-family: monospace; font-size: 13px; color: var(--muted);">-</td>
+                <td id="tbl-r2-hyb"  style="font-family: monospace; font-size: 13px; color: var(--blue);">-</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; font-weight: bold; font-size: 13px;" title="Spike Detection True Positives Rate">Precision*</td>
+                <td id="tbl-prec-lstm" style="font-family: monospace; font-size: 13px; color: var(--muted);">-</td>
+                <td id="tbl-prec-hyb" style="font-family: monospace; font-size: 13px; color: var(--blue);">-</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; font-weight: bold; font-size: 13px;" title="Spike Detection Identification Rate">Recall*</td>
+                <td id="tbl-rec-lstm" style="font-family: monospace; font-size: 13px; color: var(--muted);">-</td>
+                <td id="tbl-rec-hyb" style="font-family: monospace; font-size: 13px; color: var(--blue);">-</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; font-weight: bold; font-size: 13px;" title="Harmonic Mean of P & R">F1 Score*</td>
+                <td id="tbl-f1-lstm"  style="font-family: monospace; font-size: 13px; color: var(--muted);">-</td>
+                <td id="tbl-f1-hyb"  style="font-family: monospace; font-size: 13px; color: var(--blue);">-</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size: 10px; color: #64748b; margin-top: 8px; text-align: center;">* Precision, Recall & F1 calculated via Anomaly Spike Detection (>85th Percentile Variance)</div>
         </div>
       </div>
       <div class="col">
         <div class="card">
           <div class="card-title">Residual Error Distribution</div>
-          <div id="residualHist" style="width:100%; height:200px;"></div>
+          <div id="residualHist" style="width:100%; height:320px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Attention Weight Heatmap (Last 20 Steps)</div>
+          <div id="attentionHeat" style="width:100%; height:200px;"></div>
         </div>
       </div>
     </div>

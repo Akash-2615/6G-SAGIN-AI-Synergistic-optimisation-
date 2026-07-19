@@ -4,6 +4,8 @@ This project implements a high-fidelity, real-time Digital Twin for a **6G Space
 
 This is a true "Zero-Touch" autonomous network architecture that dynamically self-heals, self-routes, and self-optimizes in real time.
 
+![6G SAGIN Digital Twin Architecture](frontend/assets/6g-sagin-digital-twin-architecture.png)
+
 ---
 
 ## 🚀 The Core AI Engine: Zero-Touch Automation Flow

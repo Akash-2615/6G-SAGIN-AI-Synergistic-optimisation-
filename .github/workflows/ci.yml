@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate JSON files
+        run: |
+          node -e '
+          const fs = require("fs"), path = require("path");
+          function walk(dir) {
+            for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (ent.name === "node_modules" || ent.name === ".git") continue;
+              const p = path.join(dir, ent.name);
+              if (ent.isDirectory()) walk(p);
+              else if (ent.name.endsWith(".json")) JSON.parse(fs.readFileSync(p, "utf8"));
+            }
+          }
+          walk(".");
+          console.log("JSON validation passed");
+          '
